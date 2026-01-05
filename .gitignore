@@ -1,0 +1,3 @@
+*.o
+linux-system-monitor
+out.csv

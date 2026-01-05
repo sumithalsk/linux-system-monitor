@@ -1,60 +1,45 @@
-#ifndef COMMON_H
-#define COMMON_H
+// Common types and helpers for the Linux System Monitor.
 
-#include <time.h>
-#include <pthread.h>
+#pragma once
 
-/* Configuration constants */
-#define REFRESH_INTERVAL 2          /* Seconds between metric updates */
-#define MAX_PROCESSES 256           /* Maximum processes to track */
-#define PROC_STAT_PATH "/proc/stat"
-#define PROC_MEMINFO_PATH "/proc/meminfo"
-#define PROC_DIR "/proc"
-
-/* Data structures for shared metrics */
-typedef struct {
-    unsigned long user;
-    unsigned long nice;
-    unsigned long system;
-    unsigned long idle;
-    unsigned long iowait;
-    unsigned long irq;
-    unsigned long softirq;
-} cpu_stat_t;
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 typedef struct {
-    unsigned long total_mem;
-    unsigned long available_mem;
-    unsigned long free_mem;
-    unsigned long cached;
-    unsigned long buffers;
-} memory_stat_t;
+	unsigned long long user;
+	unsigned long long nice;
+	unsigned long long system;
+	unsigned long long idle;
+	unsigned long long iowait;
+	unsigned long long irq;
+	unsigned long long softirq;
+	unsigned long long steal;
+} cpu_times_t;
 
 typedef struct {
-    int pid;
-    char name[256];
-    char state;
-    unsigned long vsize;
-    long rss;
-    float cpu_usage;
-} process_info_t;
+	long mem_total_kb;
+	long mem_available_kb;
+	long mem_free_kb;
+	long buffers_kb;
+	long cached_kb;
+} mem_info_t;
 
 typedef struct {
-    cpu_stat_t cpu_stats;
-    float cpu_usage_percent;
-    memory_stat_t memory_stats;
-    float memory_usage_percent;
-    float swap_usage_percent;
-    process_info_t *top_processes;
-    int process_count;
-    time_t last_update;
-} system_metrics_t;
+	int pid;
+	char comm[256];
+	char state;
+	long threads;
+	unsigned long long proc_time_ticks; // utime+stime
+	long rss_kb;
+	double cpu_pct;
+} proc_info_t;
 
-/* Thread synchronization */
 typedef struct {
-    pthread_mutex_t mutex;
-    pthread_cond_t condition;
-    system_metrics_t *metrics;
-} shared_context_t;
+	int tid;
+	char comm[256];
+	char state;
+	unsigned long long time_ticks; // utime+stime
+	double cpu_pct;
+} thread_info_t;
 
-#endif /* COMMON_H */

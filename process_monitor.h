@@ -1,38 +1,30 @@
-#ifndef PROCESS_MONITOR_H
-#define PROCESS_MONITOR_H
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
 
 #include "common.h"
 
-/**
- * Initialize process monitoring
- * Returns 0 on success, -1 on failure
- */
-int process_monitor_init(void);
+typedef struct {
+	int top_n;
+	bool sort_by_cpu; // else sort by RSS
+} proc_query_t;
 
-/**
- * Scan /proc directory and collect active processes
- * Allocates memory for process list (caller must free)
- * Returns number of processes found, -1 on error
- */
-int process_monitor_scan(process_info_t **processes, int max_count);
+// Collect a snapshot of processes, computing per-process CPU% using previous sample state.
+// The returned array is owned by the caller (free with free()).
+proc_info_t *collect_process_snapshot(
+	const proc_query_t *query,
+	unsigned long long total_cpu_ticks_delta,
+	double interval_s,
+	size_t *out_count
+);
 
-/**
- * Get top N processes by memory usage
- * Returns 0 on success, -1 on failure
- */
-int process_get_top_by_memory(process_info_t *processes, int count,
-                               process_info_t *top_processes, int top_n);
+// Collect thread snapshot for a given pid. Requires total CPU ticks delta.
+// Returned array is owned by caller (free with free()).
+thread_info_t *collect_thread_snapshot(
+	int pid,
+	int top_n,
+	unsigned long long total_cpu_ticks_delta,
+	size_t *out_count
+);
 
-/**
- * Get top N processes by CPU usage
- * Returns 0 on success, -1 on failure
- */
-int process_get_top_by_cpu(process_info_t *processes, int count,
-                            process_info_t *top_processes, int top_n);
-
-/**
- * Cleanup process monitoring resources
- */
-void process_monitor_cleanup(void);
-
-#endif /* PROCESS_MONITOR_H */

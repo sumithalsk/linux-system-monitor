@@ -1,38 +1,15 @@
-#ifndef CPU_MONITOR_H
-#define CPU_MONITOR_H
+#pragma once
+
+#include <stdbool.h>
 
 #include "common.h"
 
-/**
- * Initialize CPU monitoring - reads initial CPU stats
- * Returns 0 on success, -1 on failure
- */
-int cpu_monitor_init(void);
+bool read_cpu_times(cpu_times_t *out);
 
-/**
- * Update CPU statistics from /proc/stat
- * Calculates CPU usage percentages
- * Returns 0 on success, -1 on failure
- */
-int cpu_monitor_update(cpu_stat_t *stats);
+// Returns CPU busy percentage over the interval [prev, cur].
+// Value is in [0, 100].
+double cpu_usage_percent(const cpu_times_t *prev, const cpu_times_t *cur);
 
-/**
- * Sample CPU stats and compute usage percent in one operation.
- * If out_stats is non-NULL, receives the sampled /proc/stat values.
- * If out_usage_percent is non-NULL, receives computed CPU usage (0-100).
- * Returns 0 on success, -1 on failure.
- */
-int cpu_monitor_sample(cpu_stat_t *out_stats, float *out_usage_percent);
+unsigned long long cpu_total_ticks(const cpu_times_t *t);
+unsigned long long cpu_idle_ticks(const cpu_times_t *t);
 
-/**
- * Get CPU usage percentage since last update
- * Returns percentage (0-100), or -1 on error
- */
-float cpu_get_usage_percent(void);
-
-/**
- * Cleanup CPU monitoring resources
- */
-void cpu_monitor_cleanup(void);
-
-#endif /* CPU_MONITOR_H */
